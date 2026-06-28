@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campushub.backend.mapper.ReviewRepository">
+  <resultMap id="ReviewResultMap" type="com.campushub.backend.domain.Review">
+    <id property="id" column="id"/>
+    <result property="orderId" column="order_id"/>
+    <result property="taskId" column="task_id"/>
+    <result property="reviewerId" column="reviewer_id"/>
+    <result property="revieweeId" column="reviewee_id"/>
+    <result property="direction" column="direction"/>
+    <result property="rating" column="rating"/>
+    <result property="content" column="content"/>
+    <result property="isVisible" column="is_visible"/>
+    <result property="createdAt" column="created_at"/>
+    <result property="updatedAt" column="updated_at"/>
+  </resultMap>
+
+  <insert id="insert" parameterType="com.campushub.backend.domain.Review" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO ch_review (
+      order_id, task_id, reviewer_id, reviewee_id, direction, rating, content, is_visible
+    ) VALUES (
+      #{orderId}, #{taskId}, #{reviewerId}, #{revieweeId}, #{direction}, #{rating}, #{content}, #{isVisible}
+    )
+  </insert>
+
+  <select id="findByRevieweeId" resultMap="ReviewResultMap">
+    SELECT * FROM ch_review WHERE reviewee_id = #{userId} AND is_visible = 1 ORDER BY created_at DESC, id DESC
+  </select>
+
+  <select id="findByOrderId" resultMap="ReviewResultMap">
+    SELECT * FROM ch_review WHERE order_id = #{orderId} ORDER BY created_at DESC, id DESC
+  </select>
+
+  <select id="existsByOrderIdAndReviewerId" resultType="boolean">
+    SELECT COUNT(*) > 0 FROM ch_review WHERE order_id = #{orderId} AND reviewer_id = #{reviewerId}
+  </select>
+</mapper>

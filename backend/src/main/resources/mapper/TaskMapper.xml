@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campushub.backend.mapper.TaskRepository">
+  <resultMap id="TaskResultMap" type="com.campushub.backend.domain.Task">
+    <id property="id" column="id"/>
+    <result property="requesterId" column="requester_id"/>
+    <result property="title" column="title"/>
+    <result property="description" column="description"/>
+    <result property="category" column="category"/>
+    <result property="location" column="location"/>
+    <result property="expectedTime" column="expected_time"/>
+    <result property="reward" column="reward"/>
+    <result property="businessStatus" column="business_status"/>
+    <result property="auditStatus" column="audit_status"/>
+    <result property="viewCount" column="view_count"/>
+    <result property="createdAt" column="created_at"/>
+    <result property="updatedAt" column="updated_at"/>
+    <result property="deleted" column="is_deleted"/>
+  </resultMap>
+
+  <sql id="TaskFilters">
+    WHERE is_deleted = 0
+    AND audit_status = 'APPROVED'
+    <if test="category != null and category != ''">
+      AND category = #{category}
+    </if>
+    <if test="status != null">
+      AND business_status = #{status}
+    </if>
+    <if test="keyword != null and keyword != ''">
+      AND (title LIKE CONCAT('%', #{keyword}, '%') OR description LIKE CONCAT('%', #{keyword}, '%'))
+    </if>
+  </sql>
+
+  <insert id="insert" parameterType="com.campushub.backend.domain.Task" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO ch_task (
+      requester_id, title, description, category, location, expected_time, reward,
+      business_status, audit_status, view_count, is_deleted
+    ) VALUES (
+      #{requesterId}, #{title}, #{description}, #{category}, #{location}, #{expectedTime}, #{reward},
+      #{businessStatus}, #{auditStatus}, #{viewCount}, #{deleted}
+    )
+  </insert>
+
+  <select id="findById" resultMap="TaskResultMap">
+    SELECT * FROM ch_task WHERE id = #{id} AND is_deleted = 0
+  </select>
+
+  <select id="lockAndFindById" resultMap="TaskResultMap">
+    SELECT * FROM ch_task WHERE id = #{id} AND is_deleted = 0 FOR UPDATE
+  </select>
+
+  <select id="findPage" parameterType="com.campushub.backend.dto.TaskQueryRequest" resultMap="TaskResultMap">
+    SELECT * FROM ch_task
+    <include refid="TaskFilters"/>
+    ORDER BY created_at DESC, id DESC
+    LIMIT #{pageSize} OFFSET #{offset}
+  </select>
+
+  <select id="countPage" parameterType="com.campushub.backend.dto.TaskQueryRequest" resultType="long">
+    SELECT COUNT(*) FROM ch_task
+    <include refid="TaskFilters"/>
+  </select>
+
+  <select id="findAdminTaskPage" resultType="com.campushub.backend.vo.AdminTaskSummaryResponse">
+    SELECT
+      t.id AS taskId,
+      t.requester_id AS requesterId,
+      u.nickname AS requesterNickname,
+      t.title AS title,
+      t.category AS category,
+      t.reward AS reward,
+      t.business_status AS businessStatus,
+      t.audit_status AS auditStatus,
+      t.created_at AS createdAt
+    FROM ch_task t
+    LEFT JOIN ch_user u ON u.id = t.requester_id
+    WHERE t.is_deleted = 0
+    <if test="query.auditStatus != null">
+      AND t.audit_status = #{query.auditStatus}
+    </if>
+    <if test="query.auditStatus == null">
+      AND t.audit_status = 'PENDING'
+    </if>
+    <if test="query.keyword != null and query.keyword != ''">
+      AND (t.title LIKE CONCAT('%', #{query.keyword}, '%') OR t.description LIKE CONCAT('%', #{query.keyword}, '%'))
+    </if>
+    ORDER BY t.created_at DESC, t.id DESC
+    LIMIT #{query.pageSize} OFFSET #{query.offset}
+  </select>
+
+  <select id="countAdminTaskPage" resultType="long">
+    SELECT COUNT(*)
+    FROM ch_task t
+    WHERE t.is_deleted = 0
+    <if test="query.auditStatus != null">
+      AND t.audit_status = #{query.auditStatus}
+    </if>
+    <if test="query.auditStatus == null">
+      AND t.audit_status = 'PENDING'
+    </if>
+    <if test="query.keyword != null and query.keyword != ''">
+      AND (t.title LIKE CONCAT('%', #{query.keyword}, '%') OR t.description LIKE CONCAT('%', #{query.keyword}, '%'))
+    </if>
+  </select>
+
+  <update id="update" parameterType="com.campushub.backend.domain.Task">
+    UPDATE ch_task
+    SET title = #{title},
+        description = #{description},
+        category = #{category},
+        location = #{location},
+        expected_time = #{expectedTime},
+        reward = #{reward},
+        business_status = #{businessStatus},
+        audit_status = #{auditStatus},
+        view_count = #{viewCount},
+        updated_at = CURRENT_TIMESTAMP
+    WHERE id = #{id} AND is_deleted = 0
+  </update>
+</mapper>

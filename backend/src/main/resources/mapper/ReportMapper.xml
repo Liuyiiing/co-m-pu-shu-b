@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campushub.backend.mapper.ReportRepository">
+  <resultMap id="ReportResultMap" type="com.campushub.backend.domain.Report">
+    <id property="id" column="id"/>
+    <result property="reporterId" column="reporter_id"/>
+    <result property="targetType" column="target_type"/>
+    <result property="targetId" column="target_id"/>
+    <result property="reasonType" column="reason_type"/>
+    <result property="reasonDetail" column="reason_detail"/>
+    <result property="reportStatus" column="report_status"/>
+    <result property="handlerId" column="handler_id"/>
+    <result property="handleResult" column="handle_result"/>
+    <result property="handledAt" column="handled_at"/>
+    <result property="createdAt" column="created_at"/>
+    <result property="updatedAt" column="updated_at"/>
+  </resultMap>
+
+  <insert id="insert" parameterType="com.campushub.backend.domain.Report" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO ch_report (
+      reporter_id, target_type, target_id, reason_type, reason_detail, report_status
+    ) VALUES (
+      #{reporterId}, #{targetType}, #{targetId}, #{reasonType}, #{reasonDetail}, #{reportStatus}
+    )
+  </insert>
+
+  <select id="findById" resultMap="ReportResultMap">
+    SELECT * FROM ch_report WHERE id = #{id}
+  </select>
+
+  <select id="findAdminReportPage" resultType="com.campushub.backend.vo.AdminReportSummaryResponse">
+    SELECT
+      id AS reportId,
+      reporter_id AS reporterId,
+      target_type AS targetType,
+      target_id AS targetId,
+      reason_type AS reasonType,
+      reason_detail AS reasonDetail,
+      report_status AS reportStatus,
+      handle_result AS handleResult,
+      created_at AS createdAt,
+      handled_at AS handledAt
+    FROM ch_report
+    WHERE 1 = 1
+    <if test="query.reportStatus != null">
+      AND report_status = #{query.reportStatus}
+    </if>
+    ORDER BY created_at DESC, id DESC
+    LIMIT #{query.pageSize} OFFSET #{query.offset}
+  </select>
+
+  <select id="countAdminReportPage" resultType="long">
+    SELECT COUNT(*)
+    FROM ch_report
+    WHERE 1 = 1
+    <if test="query.reportStatus != null">
+      AND report_status = #{query.reportStatus}
+    </if>
+  </select>
+
+  <update id="update" parameterType="com.campushub.backend.domain.Report">
+    UPDATE ch_report
+    SET report_status = #{reportStatus},
+        handler_id = #{handlerId},
+        handle_result = #{handleResult},
+        handled_at = #{handledAt},
+        updated_at = CURRENT_TIMESTAMP
+    WHERE id = #{id}
+  </update>
+</mapper>

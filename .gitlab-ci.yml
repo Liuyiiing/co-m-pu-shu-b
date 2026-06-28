@@ -1,0 +1,57 @@
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH
+
+stages:
+  - validate
+  - trigger
+
+default:
+  interruptible: true
+
+docs-structure-check:
+  stage: validate
+  image: alpine:3.20
+  script:
+    - test -f README.md
+    - test -d docs
+    - test -f docs/P2/03-体系结构设计文档.md
+    - test -f docs/P4/01-Sprint合并任务看板.md
+    - test -f docs/P4/02-AI代码信任度实验.md
+    - test -f docs/P4/03-AI调试对决.md
+    - test -f docs/P4/04-Bug修复日志.md
+    - test -f docs/P4/05-演示说明.md
+    - test -f docs/P4/06-AI协作反思日志-Phase4.md
+    - test -f .gitlab-ci.yml
+    - echo "Repository docs, P4 delivery materials and CI structure verified."
+  rules:
+    - changes:
+        - README.md
+        - docs/**/*
+        - .gitlab-ci.yml
+        - .gitlab/**/*
+
+backend-pipeline:
+  stage: trigger
+  trigger:
+    include:
+      - local: .gitlab/backend.yml
+    strategy: depend
+  rules:
+    - changes:
+        - backend/**/*
+        - .gitlab/backend.yml
+        - .gitlab-ci.yml
+
+frontend-pipeline:
+  stage: trigger
+  trigger:
+    include:
+      - local: .gitlab/frontend.yml
+    strategy: depend
+  rules:
+    - changes:
+        - frontend/**/*
+        - .gitlab/frontend.yml
+        - .gitlab-ci.yml

@@ -1,0 +1,103 @@
+:root {
+  --bg: #f4f7fb;
+  --surface: rgba(255, 255, 255, 0.92);
+  --surface-strong: #ffffff;
+  --surface-muted: #ebf1fb;
+  --text: #132238;
+  --muted: #5d6b82;
+  --line: rgba(120, 146, 189, 0.22);
+  --accent: #0f62fe;
+  --accent-strong: #0a48ba;
+  --accent-soft: #dce8ff;
+  --accent-wash: rgba(15, 98, 254, 0.08);
+  --teal: #1da7a1;
+  --teal-soft: #d7f4f1;
+  --blue: #1b4ed8;
+  --blue-soft: #dbeafe;
+  --danger: #cf2448;
+  --danger-soft: #ffe4ea;
+  --warning: #b86a10;
+  --warning-soft: #fff2db;
+  --shadow: 0 20px 60px rgba(31, 56, 98, 0.12);
+  --radius: 22px;
+  --radius-sm: 14px;
+  --font: 'Trebuchet MS', 'Segoe UI', 'Microsoft YaHei', sans-serif;
+
+  color: var(--text);
+  background:
+    radial-gradient(circle at top left, rgba(15, 98, 254, 0.1), transparent 32%),
+    radial-gradient(circle at top right, rgba(29, 167, 161, 0.08), transparent 24%),
+    linear-gradient(180deg, #f6f9ff 0%, #eef4ff 48%, #f8fbff 100%);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.55;
+  letter-spacing: 0;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: transparent;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  letter-spacing: 0;
+}
+
+button,
+a {
+  touch-action: manipulation;
+}
+
+button {
+  border: 0;
+}
+
+a {
+  color: var(--accent-strong);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: none;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1 {
+  color: var(--text);
+  font-size: clamp(2.2rem, 4vw, 3.8rem);
+  line-height: 1.05;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+h2 {
+  font-size: 1.2rem;
+  line-height: 1.2;
+}
+
+#root {
+  min-height: 100vh;
+}
