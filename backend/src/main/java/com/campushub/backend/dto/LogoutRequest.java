@@ -1,9 +1,0 @@
-package com.campushub.backend.dto;
-
-import jakarta.validation.constraints.NotBlank;
-
-public record LogoutRequest(
-        @NotBlank(message = "refreshToken 不能为空")
-        String refreshToken
-) {
-}
